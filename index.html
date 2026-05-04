@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Street Food Order System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen p-4 md:p-10 font-sans">
+
+    <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden p-8">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">Welcome to the Canteen!</h1>
+            <p class="text-gray-500 mt-2">Check out our street food prices below.</p>
+        </header>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 text-center">
+                <span class="block font-bold text-gray-700">Burger</span>
+                <span class="text-sm text-gray-600">₱60</span>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 text-center">
+                <span class="block font-bold text-gray-700">Fries</span>
+                <span class="text-sm text-gray-600">₱50</span>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 text-center">
+                <span class="block font-bold text-gray-700">Fishbol</span>
+                <span class="text-sm text-gray-600">₱20</span>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-lg border border-gary-200 text-center">
+                <span class="block font-bold text-gray-700">Kikiam</span>
+                <span class="text-sm text-gray-600">₱25</span>
+            </div>
+        </div>
+
+        <hr class="mb-8">
+
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-semibold text-gray-700">Your Order</h2>
+            <button onclick="addItem()" class="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg transition duration-200 font-medium">
+                + Add Item
+            </button>
+        </div>
+
+        <div id="orders" class="space-y-4 mb-6">
+            
+        </div>
+
+        <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+            <div class="flex justify-between items-center mb-6">
+                <button onclick="finalizeOrder()" class="bg-amber-500 hover:bg-amber-600 text-white px-6 py-2 rounded-lg transition font-bold">
+                    Finalize Order
+                </button>
+                <div class="text-right">
+                    <span class="text-gray-500 uppercase text-xs block">Running Total</span>
+                    <span id="display-total" class="text-2xl font-black text-gray-800">₱0</span>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-sm font-medium text-gray-700">Cash Received</label>
+                <input type="number" id="cash" placeholder="Enter amount" class="w-full p-3 border border-gray-300 rounded-lg">
+                <button onclick="pay()" class="w-full bg-emerald-800 hover:bg-emerald-900 text-white py-3 rounded-lg mt-4 font-bold transition">
+                    Pay
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const menu = {
+            burger: 60,
+            fries: 50,
+            fishbol: 20,
+            kikiam: 25
+        };
+
+        let orderCount = 0;
+        let total = 0;
+
+        function addItem() {
+            orderCount++;
+            const container = document.getElementById("orders");
+            const div = document.createElement("div");
+            
+            div.className = "flex gap-4 items-end animate-in fade-in duration-300";
+
+            div.innerHTML = `
+                <div class="flex-1">
+                    <label class="block text-xs font-bold text-gray-500 mb-1 uppercase">
+                        ${orderCount === 1 ? "Choice" : "Extra Choice " + (orderCount - 1)}
+                    </label>
+                    <select class="item w-full p-2 border border-gray-300 rounded-md bg-white">
+                        <option value="burger">Burger</option>
+                        <option value="fries">Fries</option>
+                        <option value="fishbol">Fishbol</option>
+                        <option value="kikiam">Kikiam</option>
+                    </select>
+                </div>
+                <div class="w-24">
+                    <label class="block text-xs font-bold text-gray-500 mb-1 uppercase">Qty</label>
+                    <input type="number" class="qty w-full p-2 border border-gray-300 rounded-md" min="1">
+                </div>
+            `;
+
+            container.appendChild(div);
+        }
+
+        function finalizeOrder() {
+            total = 0;
+            const items = document.querySelectorAll(".item");
+            const qtys = document.querySelectorAll(".qty");
+
+            items.forEach((item, index) => {
+                const food = item.value;
+                const quantity = parseInt(qtys[index].value) || 0;
+                total += menu[food] * quantity;
+            });
+
+            document.getElementById("display-total").innerText = "₱" + total;
+            alert("Order Finalized! Total: ₱" + total);
+        }
+
+        function pay() {
+            const cash = parseInt(document.getElementById("cash").value);
+            if (!cash) {
+                alert("Please enter a valid cash");
+                return;
+            }
+
+            if (cash < total) {
+                alert("Insufficient cash!");
+                return;
+            }
+
+            const change = cash - total;
+            alert("Thanks for your order! Total change: " + change);
+            window.location.reload();
+        }
+    </script>
+
+</body>
+</html>
